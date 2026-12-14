@@ -2,7 +2,7 @@
 
 importScripts('./xlsx.full.min.js');
 
-const FORECAST_ACCURACY_THRESHOLD = 0.27;
+const FORECAST_ACCURACY_THRESHOLD = 0.32;
 
 function normalize(value) {
   return String(value == null ? '' : value).trim().toLocaleLowerCase('ru-RU').replace(/ё/g, 'е').replace(/\s+/g, ' ');

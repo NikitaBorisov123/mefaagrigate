@@ -157,7 +157,7 @@
     aggregates.forEach(function (aggregate) {
       const forecastAccuracy = valuePairAccuracy(aggregate.forecast);
       if (forecastAccuracy == null) { data.invalidRows += 1; return; }
-      if (forecastAccuracy < 0.27) { data.filteredLowAccuracyRows += 1; return; }
+      if (forecastAccuracy < 0.32) { data.filteredLowAccuracyRows += 1; return; }
 
       addAggregatedPeriod(data.periods[aggregate.period], aggregate);
       const salonKey = aggregate.group + '\u001f' + aggregate.salon;
@@ -240,7 +240,7 @@
       summaryCard('Точность потребности реальная', periodAverage(data, 'realNeed'));
 
     return '<section class="hero"><h1>Почасовая аналитика</h1><div class="sub">Источник: ' + esc(data.sourceFile) + ' · Лист: ' + esc(data.sheetName) + ' · Период: ' + esc(range) + ' · Салонов: ' + num(data.salons.size) + '</div></section>' +
-      '<section class="panel"><h2>Среднее за три периода</h2><div class="section-note">Основа расчёта — агрегированные записи по каждому магазину, дате и периоду; фильтр 27% применяется после агрегации.</div><div class="period-grid">' + summaryCards + '</div></section>' +
+      '<section class="panel"><h2>Среднее за три периода</h2><div class="section-note">Основа расчёта — агрегированные записи по каждому магазину, дате и периоду; фильтр 32% применяется после агрегации.</div><div class="period-grid">' + summaryCards + '</div></section>' +
       '<section class="panel"><h2>Общая точность по периодам дня</h2><div class="period-grid">' + periodCards + '</div></section>' +
       bandTable('Точность прогноза по группам продаж', data, 'forecast') +
       bandTable('Точность потребности по группам продаж', data, 'need') +
@@ -249,7 +249,7 @@
 
   function analyzeInWorker(buffer, sourceFile) {
     return new Promise(function (resolve, reject) {
-      const worker = new Worker('./hourly_worker.js');
+      const worker = new Worker('./hourly_worker.js?v=2026-12-14-threshold32');
       let finished = false;
       function finish(callback, value) {
         if (finished) return;
@@ -286,10 +286,10 @@
     try {
       const buffer = await file.arrayBuffer();
       const data = await analyzeInWorker(buffer, file.name);
-      if (!data.usedRows) throw new Error('нет агрегированных записей в интервале 09:00–20:59 после применения порога 27%.');
+      if (!data.usedRows) throw new Error('нет агрегированных записей в интервале 09:00–20:59 после применения порога 32%.');
       content.innerHTML = render(data);
       status.className = 'status ok';
-      status.textContent = 'Загружен «' + file.name + '»: ' + num(data.usedRows) + ' агрегированных записей включено, ' + num(data.filteredLowAccuracyRows) + ' исключено по порогу 27%.';
+      status.textContent = 'Загружен «' + file.name + '»: ' + num(data.usedRows) + ' агрегированных записей включено, ' + num(data.filteredLowAccuracyRows) + ' исключено по порогу 32%.';
     } catch (error) {
       status.className = 'status error';
       status.textContent = 'Ошибка: ' + (error && error.message ? error.message : String(error));
